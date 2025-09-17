@@ -1,0 +1,263 @@
+/* Reset default styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Open Sans', sans-serif;
+}
+
+body {
+    background-color: #f5f6fa; /* Abu-abu sangat muda untuk latar belakang */
+    color: #2f2f2f; /* Abu-abu tua untuk teks utama */
+    line-height: 1.6;
+}
+
+/* Navbar */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #34495e; /* Biru tua untuk navbar */
+    color: #ecf0f1; /* Putih pucat untuk teks navbar */
+    padding: 15px 30px;
+    position: fixed;
+    width: 100%;
+    top: 0;
+    z-index: 1000;
+    transition: background-color 0.3s;
+}
+
+.navbar.scrolled {
+    background-color: #2c3e50; /* Biru lebih tua saat scroll */
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: 600;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.navbar-brand i {
+    margin-right: 10px;
+}
+
+.navbar-nav {
+    list-style: none;
+    display: flex;
+}
+
+.navbar-nav li {
+    margin-left: 20px;
+}
+
+.navbar-nav a {
+    color: #ecf0f1; /* Putih pucat untuk link */
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s;
+}
+
+.navbar-nav a:hover,
+.navbar-nav a.active {
+    color: #bdc3c7; /* Abu-abu muda untuk hover/active */
+}
+
+/* Container */
+.container {
+    max-width: 1200px;
+    margin: 80px auto 20px;
+    padding: 20px;
+}
+
+/* Headings */
+h1, h2, h3, h4 {
+    font-family: 'Montserrat', sans-serif;
+    color: #2c3e50; /* Biru tua untuk heading */
+    margin-bottom: 20px;
+}
+
+h1 {
+    font-size: 2rem;
+    text-align: center;
+}
+
+h1 i {
+    margin-right: 10px;
+}
+
+h2 {
+    font-size: 1.5rem;
+}
+
+h3 {
+    font-size: 1.3rem;
+}
+
+h4 {
+    font-size: 1.2rem;
+}
+
+/* Card */
+.card {
+    background-color: #ffffff; /* Putih bersih untuk card */
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+/* Form Elements */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+label {
+    font-weight: 600;
+    color: #2f2f2f; /* Abu-abu tua untuk label */
+}
+
+select, input[type="number"], input[type="file"] {
+    padding: 10px;
+    border: 1px solid #bdc3c7; /* Abu-abu muda untuk border */
+    border-radius: 4px;
+    font-size: 1rem;
+    width: 100%;
+    transition: border-color 0.3s;
+}
+
+select:focus, input:focus {
+    border-color: #34495e; /* Biru tua saat fokus */
+    outline: none;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+/* Button */
+.btn {
+    padding: 10px 20px;
+    background-color: #34495e; /* Biru tua untuk tombol */
+    color: #ecf0f1; /* Putih pucat untuk teks tombol */
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: background-color 0.3s;
+}
+
+.btn:hover {
+    background-color: #2c3e50; /* Biru lebih tua saat hover */
+}
+
+.btn i {
+    margin-right: 8px;
+}
+
+.btn.active {
+    background-color: #2c3e50; /* Biru lebih tua untuk tombol aktif */
+}
+
+/* Tables */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #ecf0f1; /* Putih pucat untuk garis tabel */
+}
+
+th {
+    background-color: #34495e; /* Biru tua untuk header tabel */
+    color: #ecf0f1; /* Putih pucat untuk teks header */
+    font-weight: 600;
+}
+
+td {
+    background-color: #ffffff; /* Putih untuk sel tabel */
+}
+
+/* Prediction Classes */
+.prediction-rendah {
+    color: #27ae60; /* Hijau tua untuk "Rendah" */
+    font-weight: 600;
+}
+
+.prediction-sedang {
+    color: #e67e22; /* Oranye tua untuk "Sedang" */
+    font-weight: 600;
+}
+
+.prediction-tinggi {
+    color: #c0392b; /* Merah tua untuk "Tinggi" */
+    font-weight: 600;
+}
+
+/* Error and Note */
+.error {
+    color: #c0392b; /* Merah tua untuk pesan error */
+    font-weight: 600;
+    margin-top: 10px;
+}
+
+.note {
+    color: #7f8c8d; /* Abu-abu untuk catatan */
+    font-style: italic;
+    margin-top: 10px;
+}
+
+.error-rate {
+    color: #c0392b; /* Merah tua untuk error rate */
+    font-weight: 600;
+}
+
+/* Pagination */
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.pagination a {
+    text-decoration: none;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .container {
+        padding: 10px;
+    }
+
+    .navbar {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .navbar-nav {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .navbar-nav li {
+        margin-left: 0;
+    }
+
+    table {
+        font-size: 0.9rem;
+    }
+
+    th, td {
+        padding: 8px;
+    }
+}

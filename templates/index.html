@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Air Quality Prediction</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Open+Sans:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="navbar-brand">
+        <i class="fas fa-cloud"></i> Air Quality Predictor
+      </div>
+      <ul class="navbar-nav">
+        <li><a href="{{ url_for('index') }}" class="active">Home</a></li>
+        <li><a href="{{ url_for('upload_file') }}">Upload CSV</a></li>
+      </ul>
+    </nav>
+
+    <div class="container">
+      <h1><i class="fas fa-wind"></i> Prediksi Kualitas Udara</h1>
+
+      <div class="card">
+        <form method="POST" action="/">
+          <label for="feature_selection">Pilih Metode Seleksi Fitur:</label>
+          <select name="feature_selection" id="feature_selection" required>
+            <option value="">-- Pilih --</option>
+            <option value="Chi2">
+              Chi2 (Source, pm10, pm25, aqi, Asthma_Categorical)
+            </option>
+            <option value="SFS">
+              SFS (pm25, aqi, pm10, Asthma_Prevalence, Asthma_Categorical)
+            </option>
+            <option value="No Selection">No Selection (All Features)</option>
+          </select>
+
+          <div id="dynamic-inputs">
+            <!-- Input akan diisi oleh JavaScript -->
+          </div>
+
+          <button type="submit" class="btn">
+            <i class="fas fa-wind"></i> Prediksi
+          </button>
+        </form>
+
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+      </div>
+
+      {% if input_data %}
+      <div class="card">
+        <h2>Data Asli</h2>
+        <table>
+          <tr>
+            {% for feature in features %}
+            <th>{{ feature }}</th>
+            {% endfor %}
+          </tr>
+          <tr>
+            {% for value in input_data %}
+            <td>{{ value }}</td>
+            {% endfor %}
+          </tr>
+        </table>
+      </div>
+      {% endif %} {% if predictions %}
+      <div class="card result-card">
+        <h2>Hasil Prediksi ({{ feature_selection }})</h2>
+        <table>
+          <tr>
+            <th>Model</th>
+            <th>Prediksi</th>
+          </tr>
+          {% for model, prediction in predictions.items() %}
+          <tr>
+            <td>{{ model|upper }}</td>
+            <td class="prediction-{{ prediction|lower }}">{{ prediction }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+      {% endif %}
+    </div>
+
+    <script>
+      const featureSelection = document.getElementById('feature_selection');
+      const dynamicInputs = document.getElementById('dynamic-inputs');
+
+      const featuresByMethod = {
+          'Chi2': ['Source', 'pm10', 'pm25', 'aqi', 'Asthma_Categorical'],
+          'SFS': ['pm25', 'aqi', 'pm10', 'Asthma_Prevalence', 'Asthma_Categorical'],
+          'No Selection': ['pm25', 'aqi', 'pm10', 'Source', 'Asthma_Prevalence', 'Asthma_Categorical']
+      };
+
+      function updateInputs() {
+          const method = featureSelection.value;
+          dynamicInputs.innerHTML = '';
+
+          if (method && featuresByMethod[method]) {
+              featuresByMethod[method].forEach(feature => {
+                  const div = document.createElement('div');
+                  div.className = 'input-group';
+
+                  const label = document.createElement('label');
+                  label.htmlFor = feature;
+                  label.textContent = `${feature}:`;
+                  div.appendChild(label);
+
+                  if (feature === 'Source') {
+                      const select = document.createElement('select');
+                      select.name = feature;
+                      select.id = feature;
+                      select.required = true;
+                      select.innerHTML = `
+                          <option value="">-- Pilih --</option>
+                          <option value="Asia">Asia</option>
+                          <option value="India">India</option>
+                      `;
+                      div.appendChild(select);
+                  } else if (feature === 'Asthma_Categorical') {
+                      const select = document.createElement('select');
+                      select.name = feature;
+                      select.id = feature;
+                      select.required = true;
+                      select.innerHTML = `
+                          <option value="">-- Pilih --</option>
+                          <option value="Rendah">Rendah</option>
+                          <option value="Tinggi">Tinggi</option>
+                      `;
+                      div.appendChild(select);
+                  } else {
+                      const input = document.createElement('input');
+                      input.type = 'number';
+                      input.step = 'any';
+                      input.name = feature;
+                      input.id = feature;
+                      input.placeholder = `Masukkan ${feature}`;
+                      input.required = true;
+                      div.appendChild(input);
+                  }
+
+                  dynamicInputs.appendChild(div);
+              });
+          }
+      }
+
+      featureSelection.addEventListener('change', updateInputs);
+
+      {% if feature_selection %}
+          featureSelection.value = '{{ feature_selection }}';
+          updateInputs();
+      {% endif %}
+
+      // Efek Scroll untuk Navbar
+      window.addEventListener('scroll', function() {
+          const navbar = document.querySelector('.navbar');
+          if (window.scrollY > 50) {
+              navbar.classList.add('scrolled');
+          } else {
+              navbar.classList.remove('scrolled');
+          }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Upload CSV for Prediction</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Open+Sans:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="navbar-brand">
+        <i class="fas fa-cloud"></i> Air Quality Predictor
+      </div>
+      <ul class="navbar-nav">
+        <li><a href="{{ url_for('index') }}">Home</a></li>
+        <li>
+          <a href="{{ url_for('upload_file') }}" class="active">Upload CSV</a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="container">
+      <h1>
+        <i class="fas fa-wind"></i> Upload CSV untuk Prediksi Kualitas Udara
+      </h1>
+
+      <div class="card">
+        <form method="POST" action="/upload" enctype="multipart/form-data">
+          <label for="feature_selection">Pilih Metode Seleksi Fitur:</label>
+          <select name="feature_selection" id="feature_selection" required>
+            <option value="">-- Pilih --</option>
+            <option value="Chi2">
+              Chi2 (Source, pm10, pm25, aqi, Asthma_Categorical)
+            </option>
+            <option value="SFS">
+              SFS (pm25, aqi, pm10, Asthma_Prevalence, Asthma_Categorical)
+            </option>
+            <option value="No Selection">
+              No Selection (pm25, aqi, pm10, Source, Asthma_Prevalence,
+              Asthma_Categorical)
+            </option>
+          </select>
+
+          <label for="file">Pilih file CSV:</label>
+          <input type="file" name="file" accept=".csv" required />
+
+          <button type="submit" class="btn">
+            <i class="fas fa-wind"></i> Upload dan Prediksi
+          </button>
+        </form>
+
+        <p class="note">
+          Catatan: Untuk kolom Source, gunakan 'Asia' atau 'India'. Untuk kolom
+          Asthma_Categorical, gunakan 'Rendah' atau 'Tinggi'. Pastikan CSV Anda
+          memiliki kolom sesuai metode yang dipilih. Jika CSV memiliki kolom
+          'Risk', analisis kesalahan akan ditampilkan.
+        </p>
+
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+      </div>
+
+      {% if results %}
+      <div class="card">
+        <h2>Data Asli</h2>
+        <table>
+          <tr>
+            <th>Baris</th>
+            {% for feature in features %}
+            <th>{{ feature }}</th>
+            {% endfor %}
+          </tr>
+          {% for row in input_data %}
+          <tr>
+            <td>{{ loop.index0 + (page - 1) * 20 + 1 }}</td>
+            {% for feature in features %}
+            <td>{{ row[feature] }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </table>
+        <div class="pagination">
+          {% if page > 1 %}
+          <a href="{{ url_for('upload_file', page=page-1) }}" class="btn"
+            ><i class="fas fa-chevron-left"></i> Previous</a
+          >
+          {% endif %} {% for p in range(1, total_pages + 1) %}
+          <a
+            href="{{ url_for('upload_file', page=p) }}"
+            class="btn {% if p == page %}active{% endif %}"
+            >{{ p }}</a
+          >
+          {% endfor %} {% if page < total_pages %}
+          <a href="{{ url_for('upload_file', page=page+1) }}" class="btn"
+            >Next <i class="fas fa-chevron-right"></i
+          ></a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Hasil Prediksi ({{ feature_selection }})</h2>
+        <table>
+          <tr>
+            <th>Baris</th>
+            {% for model in results[0].keys() %}
+            <th>{{ model|upper }}</th>
+            {% endfor %}
+          </tr>
+          {% for result in results %}
+          <tr>
+            <td>{{ loop.index0 + (page - 1) * 20 + 1 }}</td>
+            {% for model, prediction in result.items() %}
+            <td class="prediction-{{ prediction|lower }}">{{ prediction }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </table>
+        <div class="pagination">
+          {% if page > 1 %}
+          <a href="{{ url_for('upload_file', page=page-1) }}" class="btn"
+            ><i class="fas fa-chevron-left"></i> Previous</a
+          >
+          {% endif %} {% for p in range(1, total_pages + 1) %}
+          <a
+            href="{{ url_for('upload_file', page=p) }}"
+            class="btn {% if p == page %}active{% endif %}"
+            >{{ p }}</a
+          >
+          {% endfor %} {% if page < total_pages %}
+          <a href="{{ url_for('upload_file', page=page+1) }}" class="btn"
+            >Next <i class="fas fa-chevron-right"></i
+          ></a>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if has_risk %}
+      <div class="card">
+        <h2>Analisis Kesalahan ({{ feature_selection }})</h2>
+        {% for model_name, rate in error_rates.items() %}
+        <p class="error-rate">
+          Persentase data yang salah diprediksi untuk {{ model_name|upper }}: {{
+          rate }}%
+        </p>
+        {% endfor %}
+
+        <h3>Confusion Matrix</h3>
+        {% for model_name in ['dt', 'nb', 'rf', 'xgb'] %}
+        <h4>{{ model_name|upper }}</h4>
+        <table class="confusion-table">
+          <tr>
+            <th>Actual \ Predicted</th>
+            {% for label in labels %}
+            <th>{{ label }}</th>
+            {% endfor %}
+          </tr>
+          {% for i in range(labels|length) %}
+          <tr>
+            <th>{{ labels[i] }}</th>
+            {% for value in confusion_matrices[model_name][i] %}
+            <td>{{ value }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </table>
+        {% endfor %}
+
+        <h3>Baris yang Salah Diprediksi</h3>
+        {% for model_name, rows in misclassified.items() %} {% if rows %}
+        <h4>{{ model_name|upper }}</h4>
+        <table>
+          <tr>
+            {% for feature in features %}
+            <th>{{ feature }}</th>
+            {% endfor %}
+            <th>Actual</th>
+            <th>Predicted</th>
+          </tr>
+          {% for row in rows %}
+          <tr>
+            {% for feature in features %}
+            <td>{{ row[feature] }}</td>
+            {% endfor %}
+            <td>{{ row['Risk'] }}</td>
+            <td class="prediction-{{ row['Predicted']|lower }}">
+              {{ row['Predicted'] }}
+            </td>
+          </tr>
+          {% endfor %}
+        </table>
+        {% else %}
+        <p class="note">
+          Tidak ada data yang salah diprediksi untuk {{ model_name|upper }}.
+        </p>
+        {% endif %} {% endfor %}
+      </div>
+      {% endif %} {% endif %}
+    </div>
+
+    <script>
+      // Efek Scroll untuk Navbar
+      window.addEventListener("scroll", function () {
+        const navbar = document.querySelector(".navbar");
+        if (window.scrollY > 50) {
+          navbar.classList.add("scrolled");
+        } else {
+          navbar.classList.remove("scrolled");
+        }
+      });
+    </script>
+  </body>
+</html>
